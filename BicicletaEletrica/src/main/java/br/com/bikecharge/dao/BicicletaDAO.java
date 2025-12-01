@@ -6,34 +6,16 @@ import java.util.List;
 import java.util.Optional;
 
 public interface BicicletaDAO {
-
-    /**
-     * Persiste uma nova bicicleta e retorna o objeto com id gerado.
-     */
+    // CRUD para Bicicleta
     Bicicleta save(Bicicleta bicicleta) throws Exception;
-
-    /**
-     * Atualiza os dados da bicicleta (modelo, autonomia, status).
-     */
+    // Atualiza uma bicicleta existente
     void update(Bicicleta bicicleta) throws Exception;
-
-    /**
-     * Busca por id.
-     */
+    // Busca uma bicicleta pelo ID
     Optional<Bicicleta> findById(Integer id) throws Exception;
-
-    /**
-     * Lista todas as bicicletas.
-     */
+    // Busca todas as bicicletas
     List<Bicicleta> findAll() throws Exception;
-
-    /**
-     * Atualiza apenas o status da bicicleta (ex: disponivel, alugada, manutencao).
-     */
+    // Atualiza o status da bicicleta (disponível, alugada, manutenção)
     void updateStatus(Integer id, String status) throws Exception;
-
-    /**
-     * Remove a bicicleta por id.
-     */
+    // Deleta uma bicicleta pelo ID
     void delete(Integer id) throws Exception;
 }

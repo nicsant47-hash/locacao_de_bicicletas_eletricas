@@ -18,7 +18,7 @@ public class Aluguel {
     private BigDecimal valorTotal;
 
     public Aluguel() {}
-
+    // Getters e Setters
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
 
@@ -46,7 +46,7 @@ public class Aluguel {
     public BigDecimal getValorTotal() { return valorTotal; }
     public void setValorTotal(BigDecimal valorTotal) { this.valorTotal = valorTotal; }
 
-    // Método utilitário opcional
+    // Método utilitário para verificar se o aluguel está ativo
     public boolean isAtivo() {
         return dataFimReal == null;
     }

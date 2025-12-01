@@ -21,7 +21,7 @@ public class AluguelService {
     // Preços fixos do sistema
     private static final double VALOR_HORA = 15.0;
     private static final double MULTA_HORA = 20.0;
-
+    //------------------------------
     public AluguelService(AluguelDAO aluguelDAO, ClienteDAO clienteDAO, BicicletaDAO bicicletaDAO) {
         this.aluguelDAO = aluguelDAO;
         this.clienteDAO = clienteDAO;
@@ -83,13 +83,13 @@ public class AluguelService {
     public Aluguel registrarDevolucao(Integer aluguelId, LocalDateTime fimReal) throws Exception {
 
         Optional<Aluguel> aluguelOpt = aluguelDAO.findById(aluguelId);
-
+        // 1) Valida existência do aluguel
         if (aluguelOpt.isEmpty()) {
             throw new Exception("Aluguel não encontrado.");
         }
 
         Aluguel aluguel = aluguelOpt.get();
-
+        // 2) Verifica se já foi finalizado
         if (aluguel.getDataFimReal() != null) {
             throw new Exception("Este aluguel já foi finalizado.");
         }
@@ -98,13 +98,13 @@ public class AluguelService {
 
         // 1) Cálculo da multa
         BigDecimal multa = BigDecimal.ZERO;
-
+        // Se devolvido após o previsto
         if (fimReal.isAfter(aluguel.getDataFimPrevisto())) {
             Duration atraso = Duration.between(aluguel.getDataFimPrevisto(), fimReal);
             long horasAtraso = Math.max(1, atraso.toHours());
             multa = BigDecimal.valueOf(horasAtraso * MULTA_HORA);
         }
-
+        // Atualiza valores no aluguel
         aluguel.setValorMulta(multa);
         aluguel.setValorTotal(aluguel.getValorBase().add(multa));
 
@@ -113,7 +113,7 @@ public class AluguelService {
 
         // 3) Libera bicicleta
         bicicletaDAO.updateStatus(aluguel.getBicicletaId(), "disponivel");
-
+        // Retorna o aluguel atualizado
         return aluguel;
     }
 }

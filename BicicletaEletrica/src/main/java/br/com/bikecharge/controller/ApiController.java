@@ -62,6 +62,7 @@ public class ApiController {
             }
         });
 
+        // adiciona endpoint para listar todos os clientes
         get("/api/clientes", (req, res) -> {
             res.type("application/json");
             return gson.toJson(clienteDAO.findAll());
@@ -90,11 +91,13 @@ public class ApiController {
             }
         });
 
+        // adiciona endpoint para listar todas as bicicletas
         get("/api/bicicletas", (req, res) -> {
             res.type("application/json");
             return gson.toJson(bicicletaDAO.findAll());
         });
 
+        // endpoint para atualizar status da bicicleta 
         put("/api/bicicletas/:id/status", (req, res) -> {
             try {
                 int id = Integer.parseInt(req.params(":id"));
@@ -136,6 +139,7 @@ public class ApiController {
                 long horas = Math.max(1, dur.toHours());
                 BigDecimal valorBase = BigDecimal.valueOf(horas * 15.0);
 
+                // cria aluguel
                 Aluguel a = new Aluguel();
                 a.setClienteId(clienteId);
                 a.setBicicletaId(bicicletaId);
@@ -150,6 +154,7 @@ public class ApiController {
                 // atualiza status da bicicleta para alugada
                 bicicletaDAO.updateStatus(bicicletaId, "alugada");
 
+                // resposta
                 res.status(201);
                 res.type("application/json");
                 return gson.toJson(saved);
@@ -159,42 +164,50 @@ public class ApiController {
             }
         });
 
+        // adiciona endpoint para listar todos os alugueis
         get("/api/alugueis", (req, res) -> {
             res.type("application/json");
             return gson.toJson(aluguelDAO.findAll());
         });
 
+        // endpoint para registrar devolução
         put("/api/alugueis/:id/devolucao", (req, res) -> {
             try {
                 int id = Integer.parseInt(req.params(":id"));
                 JsonObject body = JsonParser.parseString(req.body()).getAsJsonObject();
                 LocalDateTime dataFimReal = LocalDateTime.parse(body.get("dataFimReal").getAsString());
 
+                // busca aluguel
                 Optional<Aluguel> oa = aluguelDAO.findById(id);
                 if (oa.isEmpty()) {
                     res.status(404);
                     return "{\"error\":\"Aluguel não encontrado\"}";
                 }
 
+                // processa devolução
                 Aluguel aluguel = oa.get();
                 if (aluguel.getDataFimReal() != null) {
                     res.status(409);
                     return "{\"error\":\"Devolução já registrada\"}";
                 }
 
+                // calcula multa se houver atraso
                 aluguel.setDataFimReal(dataFimReal);
 
+                // multa de R$20 por hora de atraso
                 if (dataFimReal.isAfter(aluguel.getDataFimPrevisto())) {
                     Duration atraso = Duration.between(aluguel.getDataFimPrevisto(), dataFimReal);
                     long horasAtraso = Math.max(1, atraso.toHours());
                     BigDecimal valorMulta = BigDecimal.valueOf(horasAtraso * 20.0);
                     aluguel.setValorMulta(valorMulta);
+                    
                 } else {
                     aluguel.setValorMulta(BigDecimal.ZERO);
                 }
 
+                // atualiza valor total
                 aluguel.setValorTotal(aluguel.getValorBase().add(aluguel.getValorMulta()));
-
+                // salva devolução
                 aluguelDAO.updateDevolucao(aluguel);
 
                 // libera bicicleta

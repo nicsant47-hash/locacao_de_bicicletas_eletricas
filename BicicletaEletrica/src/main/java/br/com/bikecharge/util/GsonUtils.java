@@ -8,6 +8,7 @@ import java.time.format.DateTimeFormatter;
 
 public class GsonUtils {
 
+    // Configura o Gson com adaptadores para LocalDate e LocalDateTime
     public static Gson buildGson() {
         DateTimeFormatter dtf = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
         DateTimeFormatter df = DateTimeFormatter.ISO_LOCAL_DATE;

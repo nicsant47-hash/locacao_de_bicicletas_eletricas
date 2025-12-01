@@ -19,7 +19,7 @@ public class Cliente {
         this.dataNascimento = dataNascimento;
         this.telefone = telefone;
     }
-
+    // Getters e Setters
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
 
@@ -35,7 +35,7 @@ public class Cliente {
     public String getTelefone() { return telefone; }
     public void setTelefone(String telefone) { this.telefone = telefone; }
 
-    // Validação simples opcional
+    // Método utilitário para verificar se o cliente é maior de idade
     public boolean isAdult() {
         return dataNascimento != null &&
                java.time.Period.between(dataNascimento, LocalDate.now()).getYears() >= 18;

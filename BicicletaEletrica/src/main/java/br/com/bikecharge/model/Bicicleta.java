@@ -15,7 +15,7 @@ public class Bicicleta {
         this.autonomiaKm = autonomiaKm;
         this.status = status;
     }
-
+    // Getters e Setters
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
 
@@ -34,6 +34,7 @@ public class Bicicleta {
     }
 
     @Override
+    // Representação em String da Bicicleta
     public String toString() {
         return "Bicicleta{" +
                 "id=" + id +
